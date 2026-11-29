@@ -224,7 +224,7 @@
 
 > ⚠️ 这些 PR 都是提在**作者的 1.20.1 Forge 代码**上的（开发分支在对照工程 `Shizuku-Blade-Forge-1.20.1/` 里），
 > **不等于我们四个移植端已有同样实现** —— 「上游有了」与「我们端有了」要分开核对。
-> 作者 `master` 基线（写作时）= **`52f65ad`**。查询：
+> 作者 `master` 基线（2026-11-29 更新）= **`92e50da`**（含已合并的 #8）。查询：
 > `gh pr list --repo BBuWan22/Shizuku-Blade --state all`（需 `GH_TOKEN` + `HTTPS_PROXY=http://127.0.0.1:7890`）。
 
 | PR | 状态 | 标题 | 改动文件（节选） | 与本清单的关系 |
@@ -235,15 +235,17 @@
 | [#5](https://github.com/BBuWan22/Shizuku-Blade/pull/5) | ✅ 已合并 | 清理调试输出/死代码 + 游戏内配置页（含 Mods 列表「配置」按钮与可调喵石概率） | `client/screen/JudgmentScreen` / `CosmicShaders` / `core/*` 等 22 个 | 新增功能（上游独有，未移植回四端） |
 | [#6](https://github.com/BBuWan22/Shizuku-Blade/pull/6) | ✅ 已合并 | 合成波补 200ms 延迟，替掉「按住 10 tick 才出」的阈值 | `SynthwaveShaderManager` / `YmsaChargeHandler` | **A3**（两边实现不同，见 A3 的表） |
 | [#7](https://github.com/BBuWan22/Shizuku-Blade/pull/7) | ✅ 已合并 | 落剑朝向在施法瞬间锁定（不再跟着鼠标跑） | `network/JudgmentImpactPacket` / `sa/Ymsa` | 审判落剑（本清单 A4 是 26.1 渲染挂点，不同事） |
-| [#8](https://github.com/BBuWan22/Shizuku-Blade/pull/8) | 🕒 待合并 | #7 的朝向锁定没生效（工厂方法丢参数）+ 施法位置一起锁死 | 同上两个文件 | 同上；分支 `fix/judgment-locked-origin`(`671dd24`) |
-| [#9](https://github.com/BBuWan22/Shizuku-Blade/pull/9) | 🕒 待合并 | 模组 boss 走正常死亡 + 按 Shift 才抹除 + 假人点名收尾 | `sa/BossCompat`(新) / `sa/Ymsa` / `YmsaRenderKiller` / `mixin/LivingEntityAccessor` / `JudgmentImpactPacket` | 抹除（ymsa）体系；分支 `feat/judgment-normal-death`(`369999f`) |
+| [#8](https://github.com/BBuWan22/Shizuku-Blade/pull/8) | ✅ 已合并（2026-11-29） | #7 的朝向锁定没生效（工厂方法丢参数）+ 施法位置一起锁死 | 同上两个文件 | 同上；分支 `fix/judgment-locked-origin`(`671dd24`) |
+| [#9](https://github.com/BBuWan22/Shizuku-Blade/pull/9) | 🕒 待合并（已 rebase，`mergeable=CLEAN`） | 模组 boss 走正常死亡 + 按 Shift 才抹除 + 假人点名收尾 | `sa/BossCompat`(新) / `sa/Ymsa` / `YmsaRenderKiller` / `mixin/LivingEntityAccessor` | 抹除（ymsa）体系；分支 `feat/judgment-normal-death`(`cb8df57`) |
 
 **结论（写作时）**：
 - **A1（光影兼容）/ A2（假人 magic）/ A4（26.1 审判挂点）/ B8（Sodium 深度状态）/ B9、B10** —— 任何 PR 都没碰过
   （已核对 `sa/GalaxyField.java`、`client/ShaderPackCompat.java`、`client/WorldRenderCompat.java` 均不在任何 PR 里）
   ⇒ **这些是上游没有的，重移植时必须自己重做**。
 - **A3 是唯一「上游已合并、但两边实现不同」的**（合流时对齐 PR #6）⇒ 见 A3 表。
-- #8 / #9 合并后，把对应条目改成 `【已回馈 PR #x】`，并回来更新本表的状态列。
+- #8 已合并（2026-11-29）；#9 已 rebase 到 `92e50da` 且 `mergeable=CLEAN`（冲突只有 `sa/Ymsa` 的 `AIM` 字段那 25 行，
+  两边改的是同一处：保留 master 的 `double[] AIM` + 本 PR 新增的 `PENDING_CLEANUP_TAG`/`FORCE_WIPE`/`EXTRA_HITS`/`CLEANUP_LATCH` 字段即可；
+  `JudgmentImpactPacket` 那半已由 #8 合入，故 #9 现在只剩 4 文件 +508 −32）。合并后把对应条目改成 `【已回馈 PR #x】`，并回来更新本表的状态列。
 
 ---
 
