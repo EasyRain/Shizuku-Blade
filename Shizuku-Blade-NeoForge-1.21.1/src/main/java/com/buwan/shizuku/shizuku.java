@@ -198,8 +198,9 @@ public class shizuku {
 
         // 检查是否为原版敌对生物
         if (isHostileMob(entity)) {
-            // 1% 掉落概率
-            if (entity.getRandom().nextFloat() < 0.01f) {
+            // 概率取配置 meowStoneDropPercent（0~100，默认 1，0 = 关闭）；
+            // 以前这里写死 0.01f，导致配置页/配置文件里的爆率调了没反应。
+            if (entity.getRandom().nextFloat() < com.buwan.shizuku.sa.JudgmentConfig.meowStoneDropChance()) {
                 // 在死亡位置掉落喵石
                 entity.spawnAtLocation(MEOW_STONE.get());
             }

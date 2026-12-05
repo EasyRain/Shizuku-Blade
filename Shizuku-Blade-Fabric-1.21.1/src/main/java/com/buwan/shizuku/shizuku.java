@@ -4,6 +4,7 @@ import com.buwan.shizuku.compat.DeferredHolder;
 import com.buwan.shizuku.compat.DeferredRegister;
 import com.buwan.shizuku.compat.PlayerTickEvent;
 import com.buwan.shizuku.compat.ServerTickEvent;
+import com.buwan.shizuku.item.MeowStoneDrops;
 import com.buwan.shizuku.item.MeowStoneItem;
 import com.buwan.shizuku.network.PacketHandler;
 import com.buwan.shizuku.registry.ModBlocks;
@@ -140,6 +141,9 @@ public class shizuku {
                 BladeProtectorServer.onPlayerLoggedIn(handler.getPlayer()));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) ->
                 BladeProtectorServer.onPlayerDeath(entity));
+        // 喵石掉落：原版敌对生物按配置概率掉一颗（此前 Fabric 端只注册了物品、没有掉落逻辑，喵石拿不到）
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) ->
+                MeowStoneDrops.tryDrop(entity, MEOW_STONE.get()));
 
         // 网络 payload 注册 + 服务器实例捕获（sendToAll 用）
         PacketHandler.register();
