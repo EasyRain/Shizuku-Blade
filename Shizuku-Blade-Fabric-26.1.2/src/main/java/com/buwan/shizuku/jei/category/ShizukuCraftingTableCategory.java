@@ -32,8 +32,14 @@ import java.util.List;
  */
 public class ShizukuCraftingTableCategory extends AbstractRecipeCategory<ITierCraftingRecipe> {
 
+    /**
+     * uid 必须和配方注册的 RecipeType 一致（`shizuku:crafting_table_recipe`）。
+     *
+     * <p>以前这里写成 `shizuku:shizuku_crafting_table_recipe`，和 ModRecipeTypes 里的对不上，
+     * JEI 会刷 `Unknown recipe category`，两条刀配方也不显示。</p>
+     */
     public static final RecipeType<ITierCraftingRecipe> RECIPE_TYPE =
-            RecipeType.create("shizuku", "shizuku_crafting_table_recipe", ITierCraftingRecipe.class);
+            RecipeType.create("shizuku", "crafting_table_recipe", ITierCraftingRecipe.class);
 
     private static final int GUI_WIDTH = 189;
     private static final int GUI_HEIGHT = 163;
