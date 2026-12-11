@@ -94,5 +94,5 @@
   "command.shizuku.config.list_cleared": "%s 已清空",
   "command.shizuku.config.list_duplicate": "%s 里已经有 %s 了",
   "command.shizuku.config.list_missing": "%s 里没有 %s",
-  "command.shizuku.config.set": "§a%s §r已成功修改为 §e%s",
+  "command.shizuku.config.set": "§a%s §r已成功修改为 §e%s"
 }

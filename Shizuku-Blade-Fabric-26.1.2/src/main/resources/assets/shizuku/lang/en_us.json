@@ -96,5 +96,5 @@
   "command.shizuku.config.list_cleared": "%s cleared",
   "command.shizuku.config.list_duplicate": "%s already contains %s",
   "command.shizuku.config.list_missing": "%s does not contain %s",
-  "command.shizuku.config.set": "§a%s §rset to §e%s",
+  "command.shizuku.config.set": "§a%s §rset to §e%s"
 }
