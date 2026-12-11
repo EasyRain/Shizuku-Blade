@@ -7,7 +7,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class PacketHandler {
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "2";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -24,6 +24,10 @@ public class PacketHandler {
         // 3.8.0：审判落剑（S2C）与解放输入（C2S）
         registrar.playToClient(JudgmentImpactPacket.TYPE, JudgmentImpactPacket.STREAM_CODEC, JudgmentImpactPacket::handle);
         registrar.playToServer(UnleashedInputPacket.TYPE, UnleashedInputPacket.STREAM_CODEC, UnleashedInputPacket::handle);
+        // 配置命令/配置页：OP 改服务端配置 + 广播新值
+        registrar.playToServer(ConfigChangeRequestPayload.TYPE, ConfigChangeRequestPayload.STREAM_CODEC,
+                ConfigChangeRequestPayload::handle);
+        registrar.playToClient(ConfigValuePayload.TYPE, ConfigValuePayload.STREAM_CODEC, ConfigValuePayload::handle);
     }
 
     public static void sendToServer(Object packet) {

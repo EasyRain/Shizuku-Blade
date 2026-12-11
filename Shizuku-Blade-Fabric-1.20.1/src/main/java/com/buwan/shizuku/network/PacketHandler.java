@@ -32,6 +32,7 @@ public class PacketHandler {
     /** 服务端接收（common init 调用）。 */
     public static void registerServer() {
         registerUnleashedInput();
+        registerConfigChangeRequest();
         // §B5：PhantomSlashPacket / PhantomSlashInput 是作者取消左键幻影斩后的遗留死代码，
         // 原版（Forge 1.20.1）与 3.7.0 都从未注册/调用 ⇒ 这里保持一致，不注册、不接线。
         ServerPlayNetworking.registerGlobalReceiver(FieldActivatePacket.ID,
@@ -42,6 +43,45 @@ public class PacketHandler {
                         GalaxyField.toggleField(player);
                     }
                 }));
+    }
+
+    /** C2S：配置页改服务端数值 —— 校验 OP(level>=2) 后写入并广播新值。 */
+    private static void registerConfigChangeRequest() {
+        ServerPlayNetworking.registerGlobalReceiver(ConfigChangeRequestPacket.ID,
+                (srv, player, handler, buf, sender) -> {
+                    ConfigChangeRequestPacket packet = ConfigChangeRequestPacket.read(buf);
+                    srv.execute(() -> {
+                        if (player == null || !player.hasPermissions(2)) {
+                            return;
+                        }
+                        com.buwan.shizuku.config.ConfigCatalog.Option option =
+                                com.buwan.shizuku.config.ConfigCatalog.find(packet.key());
+                        if (option == null) {
+                            return;
+                        }
+                        Object current = option.current();
+                        if (current instanceof Integer) {
+                            int value;
+                            try {
+                                value = Integer.parseInt(packet.value());
+                            } catch (NumberFormatException e) {
+                                return;
+                            }
+                            if (!option.inRange(value)) {
+                                return;
+                            }
+                            option.apply(value);
+                        } else if (current instanceof Boolean) {
+                            if (!"true".equalsIgnoreCase(packet.value()) && !"false".equalsIgnoreCase(packet.value())) {
+                                return;
+                            }
+                            option.apply(Boolean.parseBoolean(packet.value()));
+                        } else {
+                            return;
+                        }
+                        sendToAll(new ConfigValuePacket(packet.key(), option.read()));
+                    });
+                });
     }
 
     private static void registerUnleashedInput() {

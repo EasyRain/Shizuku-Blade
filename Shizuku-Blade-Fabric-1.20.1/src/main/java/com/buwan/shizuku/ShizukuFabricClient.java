@@ -70,6 +70,29 @@ public class ShizukuFabricClient implements ClientModInitializer {
             com.buwan.shizuku.client.JudgmentVisuals.shade(graphics, tickDelta);
             com.buwan.shizuku.client.TimeStopScreenEffect.getInstance().renderOverlay(graphics);
         });
+        // S2C：服务端配置变更 —— 只更新内存镜像
+        ClientPlayNetworking.registerGlobalReceiver(com.buwan.shizuku.network.ConfigValuePacket.ID,
+                (client, handler, buf, sender) -> {
+                    com.buwan.shizuku.network.ConfigValuePacket msg =
+                            com.buwan.shizuku.network.ConfigValuePacket.read(buf);
+                    client.execute(() -> {
+                        try {
+                            com.buwan.shizuku.config.ConfigCatalog.Option option =
+                                    com.buwan.shizuku.config.ConfigCatalog.find(msg.key());
+                            if (option == null) {
+                                return;
+                            }
+                            Object current = option.current();
+                            if (current instanceof Integer) {
+                                option.applyRemote(Integer.parseInt(msg.value()));
+                            } else if (current instanceof Boolean) {
+                                option.applyRemote(Boolean.parseBoolean(msg.value()));
+                            }
+                        } catch (Exception ignored) {
+                        }
+                    });
+                });
+
         ClientPlayNetworking.registerGlobalReceiver(com.buwan.shizuku.network.JudgmentImpactPacket.ID,
                 (client, handler, buf, sender) -> {
                     var packet = com.buwan.shizuku.network.JudgmentImpactPacket.read(buf);

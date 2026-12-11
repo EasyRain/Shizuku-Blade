@@ -44,6 +44,9 @@ public class PacketHandler {
         PayloadTypeRegistry.clientboundPlay().register(JudgmentImpactPacket.TYPE, JudgmentImpactPacket.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(FieldActivatePacket.TYPE, FieldActivatePacket.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(UnleashedInputPacket.TYPE, UnleashedInputPacket.STREAM_CODEC);
+        // 配置命令/配置页：OP 改服务端配置 + 广播新值
+        PayloadTypeRegistry.serverboundPlay().register(ConfigChangeRequestPayload.TYPE, ConfigChangeRequestPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ConfigValuePayload.TYPE, ConfigValuePayload.STREAM_CODEC);
         // §B5：PhantomSlashPacket / PhantomSlashInput 是作者取消左键幻影斩后的遗留死代码，
         // 原版（Forge 1.20.1）与 3.7.0 都从未注册/调用 ⇒ 这里保持一致，不注册、不接线。
 
@@ -59,6 +62,43 @@ public class PacketHandler {
                     if (mosmic && player.getMainHandItem().getItem() instanceof ItemSlashBlade) {
                         GalaxyField.toggleField(player);
                     }
+                }));
+
+        // C2S：配置页改服务端数值 —— 校验 OP 后写入并广播
+        ServerPlayNetworking.registerGlobalReceiver(ConfigChangeRequestPayload.TYPE, (payload, context) ->
+                context.server().execute(() -> {
+                    ServerPlayer player = context.player();
+                    if (player == null || !player.permissions().hasPermission(
+                            new net.minecraft.server.permissions.Permission.HasCommandLevel(
+                                net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS))) {
+                        return;
+                    }
+                    com.buwan.shizuku.config.ConfigCatalog.Option option =
+                            com.buwan.shizuku.config.ConfigCatalog.find(payload.key());
+                    if (option == null) {
+                        return;
+                    }
+                    Object current = option.current();
+                    if (current instanceof Integer) {
+                        int value;
+                        try {
+                            value = Integer.parseInt(payload.value());
+                        } catch (NumberFormatException e) {
+                            return;
+                        }
+                        if (!option.inRange(value)) {
+                            return;
+                        }
+                        option.apply(value);
+                    } else if (current instanceof Boolean) {
+                        if (!"true".equalsIgnoreCase(payload.value()) && !"false".equalsIgnoreCase(payload.value())) {
+                            return;
+                        }
+                        option.apply(Boolean.parseBoolean(payload.value()));
+                    } else {
+                        return;
+                    }
+                    sendToAll(new ConfigValuePayload(payload.key(), option.read()));
                 }));
 
         // C2S：解放（审判）输入 —— 服务端仍会校验 OP（权限等级 >= 2）

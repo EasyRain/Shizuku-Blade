@@ -133,6 +133,11 @@ public class shizuku {
                 MeowStoneDrops.tryDrop(entity, MEOW_STONE.get()));
 
         // 网络注册 + 服务器实例捕获（sendToAll 用）
+        // 服务端配置命令：/shizuku config ...（OP 限定）
+        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register(
+                (dispatcher, registry, environment) ->
+                        com.buwan.shizuku.command.ShizukuCommands.register(dispatcher));
+
         PacketHandler.registerServer();
         ServerLifecycleEvents.SERVER_STARTED.register(PacketHandler::setServer);
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> PacketHandler.setServer(null));

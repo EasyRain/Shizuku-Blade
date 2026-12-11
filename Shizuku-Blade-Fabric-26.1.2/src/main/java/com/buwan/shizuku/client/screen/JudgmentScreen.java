@@ -67,7 +67,8 @@ public final class JudgmentScreen extends Screen {
     private JudgmentScreen(Screen parent, boolean startOnConfig) {
         super(label("title"));
         this.parent = parent;
-        if (startOnConfig) {
+        // 没有作弊/OP 权限时配置页不存在，从 Mods 按钮进来就退回概览页
+        if (startOnConfig && hasConfigPermission()) {
             this.tab = Tab.CONFIG;
         }
     }
@@ -103,8 +104,11 @@ public final class JudgmentScreen extends Screen {
             b -> select(Tab.OVERVIEW), tab == Tab.OVERVIEW ? ButtonStyle.SELECTED : ButtonStyle.NAV, Icon.NONE));
         addRenderableWidget(new PanelButton(left + 6, top + HEADER_HEIGHT + 34, navWidth, animationLabel,
             b -> select(Tab.VISUALS), tab == Tab.VISUALS ? ButtonStyle.SELECTED : ButtonStyle.NAV, Icon.NONE));
-        addRenderableWidget(new PanelButton(left + 6, top + HEADER_HEIGHT + 60, navWidth, configLabel,
-            b -> select(Tab.CONFIG), tab == Tab.CONFIG ? ButtonStyle.SELECTED : ButtonStyle.NAV, Icon.NONE));
+        // 配置页只处理服务端数值：没有作弊/OP 权限时整页隐藏
+        if (hasConfigPermission()) {
+            addRenderableWidget(new PanelButton(left + 6, top + HEADER_HEIGHT + 60, navWidth, configLabel,
+                b -> select(Tab.CONFIG), tab == Tab.CONFIG ? ButtonStyle.SELECTED : ButtonStyle.NAV, Icon.NONE));
+        }
         addRenderableWidget(new PanelButton(left + panelWidth - 30, top + 5, 22, label("close"),
             b -> onClose(), ButtonStyle.NAV, Icon.CLOSE)).setTooltip(Tooltip.create(label("close")));
 
@@ -173,9 +177,6 @@ public final class JudgmentScreen extends Screen {
             rowY += rowHeight;
         }
 
-        if (!serverConfigEditable()) {
-            return;
-        }
         int stepper = stepperSize(rowHeight);
         int gap = 6;
         IntSetting[] intRows = new IntSetting[]{CONFIG_INTS[0], CONFIG_INTS[1], CONFIG_INTS[2], MEOW_STONE};
@@ -202,29 +203,57 @@ public final class JudgmentScreen extends Screen {
     private record NetToggle(String key, net.minecraftforge.common.ForgeConfigSpec.ConfigValue<Boolean> setting) {}
 
     /** 配置页里可改的服务端数值（步长与范围跟 ForgeConfigSpec 一致）。 */
-    private record IntSetting(String labelKey, int min, int max, int step,
+    private record IntSetting(String labelKey, String configKey, int min, int max, int step,
                               java.util.function.IntSupplier get, java.util.function.IntConsumer set) {}
 
     private static final IntSetting[] CONFIG_INTS = new IntSetting[]{
-        new IntSetting("obs_ticks", 1, Integer.MAX_VALUE, 200,
+        new IntSetting("obs_ticks", "observationTicks", 1, Integer.MAX_VALUE, 200,
             JudgmentConfig::observationTicks, JudgmentConfig::observationTicks),
-        new IntSetting("phase_ticks", 0, Integer.MAX_VALUE, 20,
+        new IntSetting("phase_ticks", "phaseTicks", 0, Integer.MAX_VALUE, 20,
             JudgmentConfig::phaseTicks, JudgmentConfig::phaseTicks),
-        new IntSetting("phase_radius", 1, 320, 4,
+        new IntSetting("phase_radius", "phaseRadius", 1, 320, 4,
             JudgmentConfig::phaseRadius, JudgmentConfig::phaseRadius),
     };
 
     /** 喵石掉落概率（百分比，0~100，步长 1）。它是通用配置，不属于审判。 */
     private static final IntSetting MEOW_STONE =
-        new IntSetting("meow_chance", 0, 100, 1,
+        new IntSetting("meow_chance", "meowStoneDropPercent", 0, 100, 1,
             JudgmentConfig::meowStoneDropPercent, JudgmentConfig::meowStoneDropPercent);
 
     private void setInt(IntSetting setting, int value) {
-        setting.set().accept(Math.max(setting.min(), Math.min(setting.max(), value)));
+        int clamped = Math.max(setting.min(), Math.min(setting.max(), value));
+        if (canWriteServerConfig()) {
+            setting.set().accept(clamped);
+            return;
+        }
+        if (hasConfigPermission()) {
+            // 联机 OP：客户端只是同步副本，交给服务端改，服务端会广播新值回来
+            com.buwan.shizuku.network.PacketHandler.sendToServer(
+                new com.buwan.shizuku.network.ConfigChangeRequestPayload(setting.configKey(), Integer.toString(clamped)));
+        }
     }
 
-    private static boolean serverConfigEditable() {
-        return net.minecraft.client.Minecraft.getInstance().hasSingleplayerServer() && JudgmentConfig.isLoaded();
+    /** 有没有配置页的查看资格：单人开了作弊，或联机服务器上的 OP（权限等级 >= 2）。 */
+    private static boolean hasConfigPermission() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        return mc.player != null && mc.player.permissions().hasPermission(
+            new net.minecraft.server.permissions.Permission.HasCommandLevel(
+                net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS));
+    }
+
+    /** 能不能真正写入服务端数值：必须是单人主机（联机时客户端只是只读副本）。 */
+    private static boolean canWriteServerConfig() {
+        return net.minecraft.client.Minecraft.getInstance().hasSingleplayerServer()
+            && hasConfigPermission() && JudgmentConfig.isLoaded();
+    }
+
+    /** 读当前值；配置没载入时显示 "-"。 */
+    private static String readIntValue(IntSetting setting) {
+        try {
+            return Integer.toString(setting.get().getAsInt());
+        } catch (Exception e) {
+            return "-";
+        }
     }
 
     private int configRowsStart() {
@@ -237,7 +266,8 @@ public final class JudgmentScreen extends Screen {
     }
 
     private int configRowCount() {
-        return serverConfigEditable() ? 7 : 4;
+        // 3 个客户端开关 + 4 个服务端数值（配置页只在有权限时显示）
+        return 7;
     }
 
     private int configRowHeight() {
@@ -274,6 +304,9 @@ public final class JudgmentScreen extends Screen {
     }
 
     private void select(Tab selected) {
+        if (selected == Tab.CONFIG && !hasConfigPermission()) {
+            return;
+        }
         if (tab != selected) {
             tab = selected;
             boolRowY.clear();
@@ -387,15 +420,11 @@ public final class JudgmentScreen extends Screen {
             IntSetting setting = intRowSetting.get(j);
             int y = intRowY.get(j);
             int textY = y + (rowHeight - 8) / 2;
-            String valueText = Integer.toString(setting.get().getAsInt());
+            String valueText = readIntValue(setting);
             int valueX = contentX + contentWidth - 10 - stepper * 2 - 6 - 6 - font.width(valueText);
             graphics.text(font, fit(label(setting.labelKey()), valueX - contentX - textPad - 8),
                 contentX + textPad, textY, MUTED, false);
-            graphics.text(font, valueText, valueX, textY, INK, false);
-        }
-        if (!serverConfigEditable()) {
-            int y = boxY + 1 + rowHeight * 3 + (rowHeight - 8) / 2;
-            graphics.text(font, fit(label("server_only"), contentWidth - textPad * 2), contentX + textPad, y, MUTED, false);
+            graphics.text(font, valueText, valueX, textY, canWriteServerConfig() ? INK : MUTED, false);
         }
     }
 

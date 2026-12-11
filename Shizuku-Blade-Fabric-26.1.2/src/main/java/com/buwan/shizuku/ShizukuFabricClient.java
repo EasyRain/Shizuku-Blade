@@ -68,6 +68,25 @@ public class ShizukuFabricClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(com.buwan.shizuku.network.JudgmentImpactPacket.TYPE,
                 (payload, context) -> context.client().execute(payload::handleClient));
 
+        // S2C：服务端配置变更 —— 只更新内存镜像，不写文件
+        ClientPlayNetworking.registerGlobalReceiver(com.buwan.shizuku.network.ConfigValuePayload.TYPE,
+                (payload, context) -> context.client().execute(() -> {
+                    try {
+                        com.buwan.shizuku.config.ConfigCatalog.Option option =
+                                com.buwan.shizuku.config.ConfigCatalog.find(payload.key());
+                        if (option == null) {
+                            return;
+                        }
+                        Object current = option.current();
+                        if (current instanceof Integer) {
+                            option.applyRemote(Integer.parseInt(payload.value()));
+                        } else if (current instanceof Boolean) {
+                            option.applyRemote(Boolean.parseBoolean(payload.value()));
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }));
+
         // S2C：抹除广播
         ClientPlayNetworking.registerGlobalReceiver(YmsaForceRemovePacket.TYPE, (payload, context) ->
                 context.client().execute(() -> YmsaClientReceiver.handle(payload)));

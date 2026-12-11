@@ -192,6 +192,12 @@ public class shizuku {
     }
 
     // 怪物死亡事件处理（掉落喵石）
+    /** 服务端配置命令：/shizuku config ...（OP 限定），联机时也能改那四个数值。 */
+    @SubscribeEvent
+    public void onRegisterCommands(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
+        com.buwan.shizuku.command.ShizukuCommands.register(event.getDispatcher());
+    }
+
     @SubscribeEvent
     public void onLivingDeath(LivingDeathEvent event) {
         LivingEntity entity = event.getEntity();
