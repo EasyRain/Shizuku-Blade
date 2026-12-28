@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.buwan.shizuku.mixin.viewer",
+  "compatibilityLevel": "JAVA_17",
+  "plugin": "com.buwan.shizuku.mixin.viewer.ViewerMixinPlugin",
+  "client": [
+    "EmiRenderHelperTooltipMixin",
+    "SlotWidgetTooltipMixin",
+    "RecipeScreenTooltipResetMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

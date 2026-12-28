@@ -83,6 +83,19 @@ public class ShizukuTooltipRenderer {
         return tooltip;
     }
 
+    /**
+     * 无铭「有名」刀专属 tooltip（REI / EMI 这类自绘 tooltip 的查看器用）；返回 true 表示已自行绘制。
+     * 与原版事件路径 {@link #onTooltipRender(RenderTooltipEvent.Pre)} 用的是同一份文本与绘制器。
+     */
+    public static boolean renderYmbladeTooltip(GuiGraphics graphics, ItemStack stack, Font font, int x, int y) {
+        if (!isShizukuNamedBlade(stack)) {
+            return false;
+        }
+        List<Component> textLines = generateTooltipText(stack, font);
+        renderCustomTooltip(graphics, textLines, x, y, font);
+        return true;
+    }
+
     public static void renderCustomTooltip(GuiGraphics graphics, List<Component> components, int x, int y, Font font) {
         renderCustomTooltip(graphics, components, x, y, font, ICustomTooltip.TooltipType.DEFAULT);
     }
