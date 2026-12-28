@@ -75,12 +75,15 @@ public class ShizukuReiCategory implements DisplayCategory<ShizukuReiDisplay> {
         List<EntryIngredient> inputs = display.inputEntries();
         for (int i = 0; i < display.layout().inputs().size(); i++) {
             SlotView slot = display.layout().inputs().get(i);
+            // 面板贴图（189x163 的 shizuku_crafting_jei.png）里已经画好了 9x9 格子与 26x24 的产出底框；
+            // REI 的 Slot 默认还会再叠一个 18x18 的原版槽位背景（输入格正好重合，产出格就变成大小两个框）。
+            // 关掉 REI 的槽位背景，只保留贴图里的格子。
             widgets.add(Widgets.createSlot(new Point(originX + slot.x(), originY + slot.y()))
-                    .entries(inputs.get(i)).markInput());
+                    .entries(inputs.get(i)).disableBackground().markInput());
         }
         widgets.add(Widgets.createSlot(
                         new Point(originX + RecipeViewData.OUTPUT_X, originY + RecipeViewData.OUTPUT_Y))
-                .entries(display.outputEntries().get(0)).markOutput());
+                .entries(display.outputEntries().get(0)).disableBackground().markOutput());
         return widgets;
     }
 }
