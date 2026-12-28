@@ -12,7 +12,8 @@
   "mixins": [
     "shizuku.mixins.json",
     "shizuku.compat.mixins.json",
-    "shizuku.jei.mixins.json"
+    "shizuku.jei.mixins.json",
+    "shizuku.rei.mixins.json"
   ],
   "accessWidener": "shizuku.accesswidener",
   "entrypoints": {
