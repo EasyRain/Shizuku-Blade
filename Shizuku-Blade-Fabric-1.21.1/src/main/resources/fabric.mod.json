@@ -23,6 +23,12 @@
     ],
     "jei_mod_plugin": [
       "com.buwan.shizuku.jei.ShizukuJeiPlugin"
+    ],
+    "rei_client": [
+      "com.buwan.shizuku.rei.ShizukuReiPlugin"
+    ],
+    "emi": [
+      "com.buwan.shizuku.emi.ShizukuEmiPlugin"
     ]
   },
   "recommends": {

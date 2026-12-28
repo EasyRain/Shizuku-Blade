@@ -72,6 +72,11 @@ repositories {
     flatDir {
         dir 'libs'
     }
+    // 可选配方查看器：REI（原生插件）、EMI（原生插件）
+    maven {
+        url "https://api.modrinth.com/maven"
+        content { includeGroup "maven.modrinth" }
+    }
 }
 
 dependencies {
@@ -83,6 +88,13 @@ dependencies {
 
     // JEI - optional integration (workbench recipes in JEI), compileOnly, not bundled.
     compileOnly files("libs/jei-1.21.1-neoforge-19.44.0.403.jar")
+
+    // 可选配方查看器（仅编译期，不进运行时）：REI 16.0.799 / EMI 1.1.24
+    compileOnly "maven.modrinth:rei:16.0.799+neoforge"
+    // REI API 用到的 me.shedaniel.math 打在 cloth-config 里；EntryStacks 的签名引用 architectury 的 FluidStack
+    compileOnly "maven.modrinth:cloth-config:15.0.166+neoforge"
+    compileOnly "maven.modrinth:architectury-api:13.0.12+neoforge"
+    compileOnly "maven.modrinth:emi:1.1.24+1.21.1+neoforge"
 }
 
 // Copy the SlashBlade jar into the run mods folder before launching the dev client/server.
