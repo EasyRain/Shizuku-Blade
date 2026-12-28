@@ -24,10 +24,17 @@
     ],
     "jei_mod_plugin": [
       "com.buwan.shizuku.jei.ShizukuJeiPlugin"
+    ],
+    "rei_common": [
+      "com.buwan.shizuku.rei.ShizukuReiCommonPlugin"
+    ],
+    "rei_client": [
+      "com.buwan.shizuku.rei.ShizukuReiClientPlugin"
     ]
   },
   "recommends": {
-    "jei": "*"
+    "jei": "*",
+    "roughlyenoughitems": "*"
   },
   "depends": {
     "fabricloader": ">=0.19.2",

@@ -47,6 +47,13 @@ dependencies {
     compileOnly "org.ladysnake.cardinal-components-api:cardinal-components-entity:8.0.0"
     // JEI（26.1.2 Fabric 版，compileOnly）
     compileOnly "mezz.jei:jei-26.1.2-fabric-api:29.5.0.28"
+
+    // 可选配方查看器（仅编译期，不进运行时）：REI 26.1.819（26.1 起 EMI 没有对应版本）
+    compileOnly files("libs/RoughlyEnoughItems-26.1.819.jar")
+    // REI API 签名引用的 me.shedaniel.math（cloth-config 的 JiJ basic-math，Loom 不会自动带进编译期）
+    compileOnly files("libs/basic-math-0.6.1.jar")
+    // EntryStacks.of 等重载签名引用了 architectury 的 dev.architectury.fluid.FluidStack
+    compileOnly files("libs/architectury-fabric-20.2.21.jar")
 }
 
 processResources {
