@@ -3,7 +3,6 @@ package com.buwan.shizuku.emi;
 import com.buwan.shizuku.client.compat.RecipeViewData;
 import com.buwan.shizuku.client.compat.RecipeViewData.SlotView;
 import com.buwan.shizuku.crafting.ITierCraftingRecipe;
-import com.buwan.shizuku.shizuku;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -20,8 +19,6 @@ import net.minecraft.world.item.crafting.Recipe;
 
 /** EMI 中一条雫工作台配方：9x9 输入网格 + 输出槽，布局与 JEI 分类一致。 */
 public class ShizukuEmiRecipe implements EmiRecipe {
-
-    private static final ResourceLocation TEXTURE = shizuku.prefix("textures/gui/jei/shizuku_crafting_jei.png");
 
     private final ITierCraftingRecipe recipe;
     private final RecipeViewData.Layout layout;
@@ -84,8 +81,9 @@ public class ShizukuEmiRecipe implements EmiRecipe {
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        // 贴图 256x256，只取左上 189x163；EMI 的 7 参 addTexture 按 256 贴图计算，正好对得上
-        widgets.addTexture(TEXTURE, 0, 0, 0, 0, RecipeViewData.TEXTURE_WIDTH, RecipeViewData.TEXTURE_HEIGHT);
+        // 不画 JEI 那张自带格子的贴图：底框由 EMI 的配方页背景负责，9x9 输入格与产出格都由
+        // EMI 的 SlotWidget 自己画（默认 drawBack=true，18x18 样式槽位）—— 与 EMI 自己的界面风格一致，
+        // 也避免贴图里 26x24 的产出底框和 EMI 的槽位叠成两个格子。槽位坐标沿用与 JEI 相同的布局。
         for (int i = 0; i < layout.inputs().size(); i++) {
             SlotView slot = layout.inputs().get(i);
             widgets.addSlot(inputs.get(i), slot.x(), slot.y());
