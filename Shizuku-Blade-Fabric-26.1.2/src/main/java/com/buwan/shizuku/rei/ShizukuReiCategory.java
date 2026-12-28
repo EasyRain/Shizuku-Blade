@@ -14,7 +14,6 @@ import me.shedaniel.rei.api.client.registry.display.DisplayCategory;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -28,7 +27,6 @@ public class ShizukuReiCategory implements DisplayCategory<ShizukuReiDisplay> {
     public static final CategoryIdentifier<ShizukuReiDisplay> ID =
             CategoryIdentifier.of(shizuku.MODID, "crafting_table_recipe");
 
-    private static final Identifier TEXTURE = shizuku.prefix("textures/gui/jei/shizuku_crafting_jei.png");
 
     /** 面板四周留 4px（与 REI 自带分类的 recipe base 一致）。 */
     private static final int PADDING = 4;
@@ -64,20 +62,16 @@ public class ShizukuReiCategory implements DisplayCategory<ShizukuReiDisplay> {
         widgets.add(Widgets.createRecipeBase(bounds));
         int originX = bounds.x + PADDING;
         int originY = bounds.y + PADDING;
-        // 贴图本身是 256x256，只有左上 189x163 是面板；这里显式传贴图尺寸，避免按 256 拉伸错位
-        widgets.add(Widgets.createTexturedWidget(TEXTURE, originX, originY, 0, 0,
-                RecipeViewData.TEXTURE_WIDTH, RecipeViewData.TEXTURE_HEIGHT,
-                RecipeViewData.TEXTURE_SIZE, RecipeViewData.TEXTURE_SIZE));
-        // 面板贴图（189x163 的 shizuku_crafting_jei.png）里已经画好了 9x9 格子与 26x24 的产出底框；
-        // REI 的 Slot 默认还会再叠一个 18x18 的原版槽位背景（输入格正好重合，产出格就变成大小两个框）。
-        // 关掉 REI 的槽位背景，只保留贴图里的格子。
+        // 底框用 REI 自己的 createRecipeBase，9x9 输入格和产出格也交给 REI 的 Slot 元件自己画
+        // （默认的 18x18 原版风格槽位）—— 不再画 JEI 那张自带格子的贴图：既贴近 REI 自己的界面风格，
+        // 也避免贴图里 26x24 的产出底框和 REI 的槽位叠成两个格子。槽位坐标沿用与 JEI 相同的布局。
         for (ShizukuReiDisplay.SlotData slot : display.slotData()) {
             widgets.add(Widgets.createSlot(new Point(originX + slot.x(), originY + slot.y()))
-                    .entries(slot.ingredient()).disableBackground().markInput());
+                    .entries(slot.ingredient()).markInput());
         }
         widgets.add(Widgets.createSlot(
                         new Point(originX + RecipeViewData.OUTPUT_X, originY + RecipeViewData.OUTPUT_Y))
-                .entries(display.output()).disableBackground().markOutput());
+                .entries(display.output()).markOutput());
         return widgets;
     }
 }
