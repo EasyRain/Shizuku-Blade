@@ -43,14 +43,17 @@ public class ShizukuCraftMenu extends AbstractContainerMenu {
         this.world = playerInventory.player.level();
         this.blockPos = pos;
         ItemStackHandler handler;
-        if (this.world.getBlockEntity(pos) instanceof ShizukuCraftTile tile) {
+        Runnable markInventoryChanged;
+        if (!this.world.isClientSide() && this.world.getBlockEntity(pos) instanceof ShizukuCraftTile tile) {
             handler = tile.getInventory();
+            markInventoryChanged = tile::setChanged;
         } else {
             handler = new ItemStackHandler(ShizukuCraftTile.SLOT_COUNT);
+            markInventoryChanged = () -> {};
         }
 
         this.result = new ResultContainer();
-        this.matrix = new ModCraftContainer(this, handler, ShizukuCraftTile.SLOT_COUNT);
+        this.matrix = new ModCraftContainer(this, handler, ShizukuCraftTile.SLOT_COUNT, markInventoryChanged);
         this.addSlot(new ModCraftResultSlot(this.player, this, this.matrix, this.result, 81, OUT_X, OUT_Y));
 
         for (int i = 0; i < GRID; i++) {

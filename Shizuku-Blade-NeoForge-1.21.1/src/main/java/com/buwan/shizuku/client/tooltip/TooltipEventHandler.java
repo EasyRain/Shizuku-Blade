@@ -3,6 +3,7 @@ package com.buwan.shizuku.client.tooltip;
 import com.buwan.shizuku.util.tooltip.ICustomTooltip;
 import mods.flammpfeil.slashblade.capability.slashblade.BladeStateAccess;
 import net.minecraft.client.gui.Font;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -12,6 +13,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,15 +22,15 @@ import java.util.List;
 public class TooltipEventHandler {
     @SubscribeEvent
     public static void onTooltipRender(RenderTooltipEvent.Pre event) {
-        ItemStack stack = event.getItemStack();
-        if (stack.getItem() instanceof ICustomTooltip customTooltipItem) {
-            renderCustomTooltip(event, stack, customTooltipItem.getTooltipType());
-        } else {
-            if (isShizukuNamedBlade(stack)) {
-                ICustomTooltip.TooltipType tooltipType = getTooltipTypeForBlade(stack);
-                renderCustomTooltip(event, stack, tooltipType);
-            }
+        if (tryRender(event.getGraphics(), event.getItemStack(), event.getFont(), event.getX(), event.getY())) {
+            event.setCanceled(true);
         }
+    }
+
+    /** 原版/查看器构造 tooltip 时（ItemStack.getTooltipLines）都会触发 ItemTooltipEvent。 */
+    @SubscribeEvent
+    public static void onItemTooltip(ItemTooltipEvent event) {
+        appendGalaxyHint(event.getItemStack(), event.getToolTip());
     }
 
     /**
@@ -36,43 +38,34 @@ public class TooltipEventHandler {
      * 它们的 tooltip 不走原版 {@code GuiGraphics.renderTooltip}，所以 NeoForge 的 {@code RenderTooltipEvent} 不会触发。
      */
     public static boolean tryRender(GuiGraphics graphics, ItemStack stack, Font font, int x, int y) {
-        if (stack == null || stack.isEmpty()) {
+        if (stack == null || stack.isEmpty() || isGalaxyBlade(stack)) {
             return false;
         }
-        ICustomTooltip.TooltipType tooltipType;
-        if (stack.getItem() instanceof ICustomTooltip customTooltipItem) {
-            tooltipType = customTooltipItem.getTooltipType();
-        } else if (isShizukuNamedBlade(stack)) {
-            tooltipType = getTooltipTypeForBlade(stack);
-        } else {
+        if (!(stack.getItem() instanceof ICustomTooltip customTooltipItem)) {
             return false;
         }
-        List<Component> textLines = generateTooltipText(stack, font, tooltipType);
+        ICustomTooltip.TooltipType tooltipType = customTooltipItem.getTooltipType();
+        List<Component> textLines = generateTooltipText(stack);
         ShizukuTooltipRenderer.renderCustomTooltip(graphics, textLines, x, y, font, tooltipType);
         return true;
     }
 
-    private static void renderCustomTooltip(RenderTooltipEvent.Pre event, ItemStack stack, ICustomTooltip.TooltipType tooltipType) {
-        event.setCanceled(true);
-        List<Component> textLines = generateTooltipText(stack, event.getFont(), tooltipType);
-        ShizukuTooltipRenderer.renderCustomTooltip(event.getGraphics(), textLines, event.getX(), event.getY(), event.getFont(), tooltipType);
+    /**
+     * 星河刀（mosmicblade / Galaxy）：3.9.0 起不再走自定义 tooltip，改用原版 tooltip + 一行提示。
+     * 判定与 1.20.1 上游一致：SlashBlade 物品，且 translationKey / 刀名为 mosmicblade。
+     */
+    static boolean isGalaxyBlade(ItemStack stack) {
+        return stack.getItem() instanceof mods.flammpfeil.slashblade.item.ItemSlashBlade
+                && "shizuku:mosmicblade".equals(getBladeName(stack));
     }
 
-    private static boolean isShizukuNamedBlade(ItemStack stack) {
-        if (!stack.getItem().toString().contains("slashblade")) {
-            return false;
+    /** 在物品 tooltip 第 2 行（名字下面）插入「按 Shift + X 开启星河领域」灰色提示。 */
+    private static void appendGalaxyHint(ItemStack stack, List<Component> lines) {
+        if (!isGalaxyBlade(stack)) {
+            return;
         }
-        String bladeName = getBladeName(stack);
-        // 与 1.20.1 原版一致：只有星河刀（mosmicblade）走本处理器的特殊信息框；
-        // 无铭「有名」由 ShizukuTooltipRenderer 负责，其余刀一律原版信息框
-        return "shizuku:mosmicblade".equals(bladeName);
-    }
-
-    private static ICustomTooltip.TooltipType getTooltipTypeForBlade(ItemStack stack) {
-        String bladeName = getBladeName(stack);
-        return "shizuku:mosmicblade".equals(bladeName)
-                ? ICustomTooltip.TooltipType.COSMIC
-                : ICustomTooltip.TooltipType.DEFAULT;
+        Component hint = Component.translatable("tooltip.shizuku.galaxy_field.open").withStyle(ChatFormatting.GRAY);
+        lines.add(Math.min(1, lines.size()), hint);
     }
 
     private static String getBladeName(ItemStack stack) {
@@ -89,37 +82,25 @@ public class TooltipEventHandler {
                 .orElse(null);
     }
 
-    private static List<Component> generateTooltipText(ItemStack stack, Font font, ICustomTooltip.TooltipType tooltipType) {
+    private static List<Component> generateTooltipText(ItemStack stack) {
         List<Component> tooltip = new ArrayList<>();
         tooltip.add(stack.getHoverName());
         List<Component> itemTooltip = new ArrayList<>();
         stack.getItem().appendHoverText(stack, Item.TooltipContext.EMPTY, itemTooltip, TooltipFlag.NORMAL);
         tooltip.addAll(itemTooltip);
         tooltip.add(Component.empty());
-        if (tooltipType == ICustomTooltip.TooltipType.COSMIC) {
-            // 3.6.0：宇宙刀（mosmicblade）专属 tooltip
-            tooltip.add(Component.literal("Shift + X 开启星河领域"));
-            tooltip.add(Component.literal("长按右键释放星河斩"));
-            tooltip.add(Component.empty());
-            tooltip.add(Component.literal("星河落九天，刃光映万古"));
-            tooltip.add(Component.literal("一剑斩星辰，万象皆俯首"));
-            tooltip.add(Component.empty());
-            tooltip.add(Component.literal("攻击伤害: 越打越高"));
-        } else {
-            tooltip.add(Component.translatable("锋利:不可估量"));
-            tooltip.add(Component.translatable("力量:不可估量"));
-            tooltip.add(Component.translatable("可爱:不可估量"));
-            tooltip.add(Component.translatable("魅力:不可估量"));
-            tooltip.add(Component.empty());
-            tooltip.add(Component.translatable("shift + sa释放后可击杀怪物并清除掉落物"));
-            tooltip.add(Component.translatable("shift + alt 可开启坐标位移"));
-            tooltip.add(Component.empty());
-            tooltip.add(Component.translatable("相见时难别亦难，东风无力百花残"));
-            tooltip.add(Component.translatable("春蚕到死丝方尽，蜡炬成灰泪始干"));
-            tooltip.add(Component.empty());
-            tooltip.add(Component.translatable("  猫羽雫 攻击伤害"));
-        }
-
+        tooltip.add(Component.translatable("锋利:不可估量"));
+        tooltip.add(Component.translatable("力量:不可估量"));
+        tooltip.add(Component.translatable("可爱:不可估量"));
+        tooltip.add(Component.translatable("魅力:不可估量"));
+        tooltip.add(Component.empty());
+        tooltip.add(Component.translatable("shift + sa释放后可击杀怪物并清除掉落物"));
+        tooltip.add(Component.translatable("shift + alt 可开启坐标位移"));
+        tooltip.add(Component.empty());
+        tooltip.add(Component.translatable("相见时难别亦难，东风无力百花残"));
+        tooltip.add(Component.translatable("春蚕到死丝方尽，蜡炬成灰泪始干"));
+        tooltip.add(Component.empty());
+        tooltip.add(Component.translatable("  猫羽雫 攻击伤害"));
         tooltip.add(Component.empty());
         return tooltip;
     }

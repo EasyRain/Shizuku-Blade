@@ -43,7 +43,7 @@ public class ShizukuTooltipRenderer {
     
     /** 无铭「有名」刀专属 tooltip（由 mixin 在 renderTooltip 时调用）；返回 true 表示已自行绘制。 */
     public static boolean renderYmbladeTooltip(GuiGraphics graphics, ItemStack stack, Font font, int x, int y) {
-        if (!isShizukuNamedBlade(stack)) {
+        if (TooltipEventHandler.isGalaxyBlade(stack) || !isShizukuNamedBlade(stack)) {
             return false;
         }
         List<Component> textLines = generateTooltipText(stack, font);

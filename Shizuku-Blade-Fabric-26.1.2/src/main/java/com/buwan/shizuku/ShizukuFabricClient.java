@@ -40,6 +40,7 @@ public class ShizukuFabricClient implements ClientModInitializer {
         com.buwan.shizuku.client.JudgmentControls.register();
 
         MenuScreens.register(ModMenus.SHIZUKU_CRAFT_TABLE.get(), ShizukuCraftScreen::new);
+        com.buwan.shizuku.client.tooltip.TooltipEventHandler.registerItemTooltipHint();
         WorldsFavoriteClient.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

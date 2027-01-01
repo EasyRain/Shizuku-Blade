@@ -16,13 +16,22 @@ public class ModCraftContainer extends TransientCraftingContainer {
 
     private final AbstractContainerMenu menu;
     private final ItemStackHandler inventory;
+    private final Runnable markInventoryChanged;
 
-    public ModCraftContainer(AbstractContainerMenu menu, ItemStackHandler inventory, int size) {
+    public ModCraftContainer(AbstractContainerMenu menu, ItemStackHandler inventory, int size,
+                             Runnable markInventoryChanged) {
         // 1.21.1：CraftingContainer.asCraftInput() 用 width/height 构造 CraftingInput，
         // 必须报 9x9（81 格）；1.20.1 传 (size,size) 的写法在 1.21.1 会产生 81x81 的输入维度。
         super(menu, 9, 9);
         this.menu = menu;
         this.inventory = inventory;
+        this.markInventoryChanged = markInventoryChanged;
+    }
+
+    @Override
+    public void setChanged() {
+        // 原版菜单可以直接修改已有堆叠的数量，再通过 Slot#setChanged 通知容器。
+        this.markInventoryChanged.run();
     }
 
     @Override

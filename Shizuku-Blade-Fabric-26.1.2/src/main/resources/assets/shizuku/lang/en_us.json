@@ -55,6 +55,7 @@
   "screen.shizuku.judgment.blade": "Nameless “Named”",
   "screen.shizuku.judgment.cast_hint": "Hold right-click to charge, then release to cast Judgment.",
   "tooltip.shizuku.judgment.open": "Press %s to open Judgment settings",
+  "tooltip.shizuku.galaxy_field.open": "Press Shift + X to activate Galaxy Field",
   "screen.shizuku.judgment.strike": "Falling sword verdict",
   "screen.shizuku.judgment.ticks": "%s ticks",
   "screen.shizuku.judgment.binding": "Panel shortcut",

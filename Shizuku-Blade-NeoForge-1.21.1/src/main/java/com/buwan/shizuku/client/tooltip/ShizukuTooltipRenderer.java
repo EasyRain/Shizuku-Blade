@@ -42,7 +42,7 @@ public class ShizukuTooltipRenderer {
     @SubscribeEvent
     public static void onTooltipRender(RenderTooltipEvent.Pre event) {
         ItemStack stack = event.getItemStack();
-        if (isShizukuNamedBlade(stack)) {
+        if (!TooltipEventHandler.isGalaxyBlade(stack) && isShizukuNamedBlade(stack)) {
             event.setCanceled(true);
             List<Component> textLines = generateTooltipText(stack, event.getFont());
             renderCustomTooltip(event.getGraphics(), textLines, event.getX(), event.getY(), event.getFont());
@@ -88,7 +88,7 @@ public class ShizukuTooltipRenderer {
      * 与原版事件路径 {@link #onTooltipRender(RenderTooltipEvent.Pre)} 用的是同一份文本与绘制器。
      */
     public static boolean renderYmbladeTooltip(GuiGraphics graphics, ItemStack stack, Font font, int x, int y) {
-        if (!isShizukuNamedBlade(stack)) {
+        if (TooltipEventHandler.isGalaxyBlade(stack) || !isShizukuNamedBlade(stack)) {
             return false;
         }
         List<Component> textLines = generateTooltipText(stack, font);

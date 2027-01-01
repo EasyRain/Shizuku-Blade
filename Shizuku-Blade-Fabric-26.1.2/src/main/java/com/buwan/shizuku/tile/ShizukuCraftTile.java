@@ -20,7 +20,13 @@ public class ShizukuCraftTile extends BlockEntity implements MenuProvider, Exten
     public static final int GRID = 9;
     public static final int SLOT_COUNT = 81;
 
-    private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT);
+    /** 内容变化时标记方块实体为脏；否则区块不标脏、存档时可能存的是旧数据 → 退出重进物品消失。 */
+    private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
+        @Override
+        protected void onChange(int slot) {
+            ShizukuCraftTile.this.setChanged();
+        }
+    };
 
     public ShizukuCraftTile(BlockPos pos, BlockState blockState) {
         super(ModTileEntities.SHIZUKU_CRAFT_TILE.get(), pos, blockState);

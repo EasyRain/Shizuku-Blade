@@ -35,6 +35,7 @@ public class ShizukuFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MenuScreens.register(ModMenus.SHIZUKU_CRAFT_TABLE.get(), ShizukuCraftScreen::new);
+        com.buwan.shizuku.client.tooltip.TooltipEventHandler.registerItemTooltipHint();
         WorldsFavoriteClient.register();
         // 宇宙刀手持模型的星光覆盖层（SlashBlade 的 RenderOverrideEvent）
         com.buwan.shizuku.client.CosmicBladeRenderer.register();

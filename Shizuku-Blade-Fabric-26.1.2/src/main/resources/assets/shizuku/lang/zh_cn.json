@@ -55,6 +55,7 @@
   "screen.shizuku.judgment.blade": "无铭「有名」",
   "screen.shizuku.judgment.cast_hint": "长按右键蓄力，松开释放审判",
   "tooltip.shizuku.judgment.open": "按 %s 打开审判调整界面",
+  "tooltip.shizuku.galaxy_field.open": "按 Shift + X 开启星河领域",
   "screen.shizuku.judgment.strike": "落剑判定",
   "screen.shizuku.judgment.ticks": "%s tick",
   "screen.shizuku.judgment.binding": "面板快捷键",
