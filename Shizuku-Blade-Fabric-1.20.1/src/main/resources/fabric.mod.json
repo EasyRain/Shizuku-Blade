@@ -40,7 +40,7 @@
   "depends": {
     "fabricloader": ">=0.16.14",
     "fabric-api": "*",
-    "minecraft": "~1.20.1",
+    "minecraft": "1.20.1",
     "java": ">=17",
     "slashblade": "*",
     "forgeconfigapiport": "*"
