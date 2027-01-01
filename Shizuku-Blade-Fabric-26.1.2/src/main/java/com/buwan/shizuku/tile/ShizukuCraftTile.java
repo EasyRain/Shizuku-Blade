@@ -7,9 +7,11 @@ import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -50,6 +52,26 @@ public class ShizukuCraftTile extends BlockEntity implements MenuProvider, Exten
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
         return new ShizukuCraftMenu(containerId, playerInventory, this.getBlockPos());
+    }
+
+    /**
+     * 26.1 的方块实体移除副作用：方块被移除（玩家挖掉等）时把 9x9 里的东西掉出来。
+     * 旧代码写在 Block#destroy 重写上，但那是空方法、实际没人调用（1.21.1 的 onRemove 在 26.1 改名为
+     * affectNeighborsAfterRemoval，内容掉落由 BlockEntity#preRemoveSideEffects 负责）。
+     */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (this.level != null) {
+            ItemStackHandler handler = this.inventory;
+            for (int i = 0; i < handler.getSlots(); i++) {
+                ItemStack stack = handler.getStackInSlot(i);
+                if (!stack.isEmpty()) {
+                    Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(), stack);
+                }
+            }
+            Containers.updateNeighboursAfterDestroy(state, this.level, pos);
+        }
+        super.preRemoveSideEffects(pos, state);
     }
 
     @Override

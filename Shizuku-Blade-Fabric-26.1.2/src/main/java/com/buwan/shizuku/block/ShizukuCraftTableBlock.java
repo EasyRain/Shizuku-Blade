@@ -1,13 +1,10 @@
 package com.buwan.shizuku.block;
 
-import com.buwan.shizuku.compat.ItemStackHandler;
 import com.buwan.shizuku.tile.ShizukuCraftTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -29,23 +26,6 @@ public class ShizukuCraftTableBlock extends Block implements EntityBlock {
             serverPlayer.openMenu(table);
         }
         return InteractionResult.SUCCESS;
-    }
-
-    @Override
-    public void destroy(net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockState state) {
-        if (level.getBlockEntity(pos) instanceof ShizukuCraftTile table) {
-            ItemStackHandler handler = table.getInventory();
-            for (int i = 0; i < handler.getSlots(); i++) {
-                ItemStack stack = handler.getStackInSlot(i);
-                if (!stack.isEmpty() && level instanceof Level realLevel) {
-                    Containers.dropItemStack(realLevel, pos.getX(), pos.getY(), pos.getZ(), stack);
-                }
-            }
-            if (level instanceof Level realLevel) {
-                realLevel.updateNeighbourForOutputSignal(pos, this);
-            }
-        }
-        super.destroy(level, pos, state);
     }
 
     @Nullable
